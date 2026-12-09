@@ -9,6 +9,7 @@
 import { initialCards } from "./cards.js";
 import { createCardElement, deleteCard, likeCard } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
+import { enableValidation, clearValidation } from "./components/validation.js";
 
 // DOM узлы
 const placesWrap = document.querySelector(".places__list");
@@ -37,6 +38,17 @@ const avatarFormModalWindow = document.querySelector(".popup_type_edit-avatar");
 const avatarForm = avatarFormModalWindow.querySelector(".popup__form");
 const avatarInput = avatarForm.querySelector(".popup__input");
 
+// Настройки для валидации форм
+const validationSettings = {
+  formSelector: ".popup__form",
+  inputSelector: ".popup__input",
+  submitButtonSelector: ".popup__button",
+  inactiveButtonClass: "popup__button_disabled",
+  inputErrorClass: "popup__input_type_error",
+  errorClass: "popup__input-error_active",
+};
+
+// Обработчики событий
 const handlePreviewPicture = ({ name, link }) => {
   imageElement.src = link;
   imageElement.alt = name;
@@ -72,7 +84,9 @@ const handleCardFormSubmit = (evt) => {
       }
     )
   );
-
+  
+  // Очищаем поля формы после добавления карточки
+  cardForm.reset(); 
   closeModalWindow(cardFormModalWindow);
 };
 
@@ -84,20 +98,29 @@ avatarForm.addEventListener("submit", handleAvatarFromSubmit);
 openProfileFormButton.addEventListener("click", () => {
   profileTitleInput.value = profileTitle.textContent;
   profileDescriptionInput.value = profileDescription.textContent;
+  
+  // Очищаем ошибки валидации и делаем кнопку неактивной перед открытием
+  clearValidation(profileForm, validationSettings); 
   openModalWindow(profileFormModalWindow);
 });
 
 profileAvatar.addEventListener("click", () => {
   avatarForm.reset();
+  
+  // Очищаем ошибки валидации и делаем кнопку неактивной перед открытием
+  clearValidation(avatarForm, validationSettings); 
   openModalWindow(avatarFormModalWindow);
 });
 
 openCardFormButton.addEventListener("click", () => {
   cardForm.reset();
+  
+  // Очищаем ошибки валидации и делаем кнопку неактивной перед открытием
+  clearValidation(cardForm, validationSettings); 
   openModalWindow(cardFormModalWindow);
 });
 
-// отображение карточек
+// Отображение карточек при загрузке
 initialCards.forEach((data) => {
   placesWrap.append(
     createCardElement(data, {
@@ -108,8 +131,11 @@ initialCards.forEach((data) => {
   );
 });
 
-//настраиваем обработчики закрытия попапов
+// Настраиваем обработчики закрытия попапов
 const allPopups = document.querySelectorAll(".popup");
 allPopups.forEach((popup) => {
   setCloseModalWindowEventListeners(popup);
 });
+
+// Включаем валидацию для всех форм на странице
+enableValidation(validationSettings);
