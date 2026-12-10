@@ -1,3 +1,6 @@
+
+Index
+ · HTML
 <!DOCTYPE html>
 <html lang="ru">
   <head>
@@ -39,12 +42,12 @@
       <footer class="footer page__section">
         <p class="footer__copyright">© 2025 Mesto Russia</p>
       </footer>
-
+ 
       <div class="popup popup_type_edit">
         <div class="popup__content">
           <button type="button" class="popup__close"></button>
           <h3 class="popup__title">Редактировать профиль</h3>
-          <form class="popup__form" name="edit-profile">
+          <form class="popup__form" name="edit-profile" novalidate>
             <label class="popup__label">
               <input
                 type="text"
@@ -52,7 +55,13 @@
                 id="user-name"
                 class="popup__input popup__input_type_name"
                 placeholder="Имя"
+                required
+                minlength="2"
+                maxlength="40"
+                pattern="[a-zA-Zа-яА-ЯёЁ\- ]*"
+                data-error-message="Разрешены только латинские и кириллические буквы, дефисы и пробелы"
               />
+              <span class="popup__input-error" id="user-name-error"></span>
             </label>
             <label class="popup__label">
               <input
@@ -61,23 +70,28 @@
                 id="user-description"
                 class="popup__input popup__input_type_description"
                 placeholder="Занятие"
+                required
+                minlength="2"
+                maxlength="200"
               />
+              <span class="popup__input-error" id="user-description-error"></span>
             </label>
             <button
               type="submit"
-              class="button popup__button"
+              class="button popup__button popup__button_disabled"
+              disabled
             >
               Сохранить
             </button>
           </form>
         </div>
       </div>
-
+ 
       <div class="popup popup_type_new-card">
         <div class="popup__content">
           <button type="button" class="popup__close"></button>
           <h3 class="popup__title">Новое место</h3>
-          <form class="popup__form" name="new-place">
+          <form class="popup__form" name="new-place" novalidate>
             <label class="popup__label">
               <input
                 type="text"
@@ -85,7 +99,13 @@
                 id="place-name"
                 class="popup__input popup__input_type_card-name"
                 placeholder="Название"
+                required
+                minlength="2"
+                maxlength="30"
+                pattern="[a-zA-Zа-яА-ЯёЁ\- ]*"
+                data-error-message="Разрешены только латинские и кириллические буквы, дефисы и пробелы"
               />
+              <span class="popup__input-error" id="place-name-error"></span>
             </label>
             <label class="popup__label">
               <input
@@ -94,18 +114,21 @@
                 id="place-link"
                 class="popup__input popup__input_type_url"
                 placeholder="Ссылка на картинку"
+                required
               />
+              <span class="popup__input-error" id="place-link-error"></span>
             </label>
             <button
               type="submit"
-              class="button popup__button"
+              class="button popup__button popup__button_disabled"
+              disabled
             >
               Создать
             </button>
           </form>
         </div>
       </div>
-
+ 
       <div class="popup popup_type_image">
         <div class="popup__content popup__content_content_image">
           <button type="button" class="popup__close"></button>
@@ -113,7 +136,7 @@
           <p class="popup__caption"></p>
         </div>
       </div>
-
+ 
 <!--      <div class="popup popup_type_remove-card">-->
 <!--        <div class="popup__content">-->
 <!--          <button type="button" class="popup__close"></button>-->
@@ -128,12 +151,12 @@
 <!--          </form>-->
 <!--        </div>-->
 <!--      </div>-->
-
+ 
       <div class="popup popup_type_edit-avatar">
         <div class="popup__content">
           <button type="button" class="popup__close"></button>
           <h3 class="popup__title">Обновить аватар</h3>
-          <form class="popup__form" name="edit-avatar">
+          <form class="popup__form" name="edit-avatar" novalidate>
             <label class="popup__label">
               <input
                 type="url"
@@ -141,32 +164,35 @@
                 id="user-avatar"
                 class="popup__input popup__input_type_avatar"
                 placeholder="Ссылка на изображение"
+                required
               />
+              <span class="popup__input-error" id="user-avatar-error"></span>
             </label>
             <button
               type="submit"
-              class="button popup__button"
+              class="button popup__button popup__button_disabled"
+              disabled
             >
               Сохранить
             </button>
           </form>
         </div>
       </div>
-
+ 
 <!--      <div class="popup popup_type_info">-->
 <!--        <div class="popup__content popup__content_content_info">-->
 <!--          <button type="button" class="popup__close"></button>-->
 <!--          <h3 class="popup__title"></h3>-->
 <!--          <dl class="popup__info"></dl>-->
-
+ 
 <!--          <h4 class="popup__text"></h4>-->
 <!--          <ul class="popup__list"></ul>-->
 <!--        </div>-->
 <!--      </div>-->
     </div>
-
+ 
     <script src="./src/scripts/index.js" defer type="module"></script>
-
+ 
     <template id="card-template">
       <li class="places__item card">
         <img class="card__image" src="" alt="" />
@@ -183,16 +209,17 @@
         </div>
       </li>
     </template>
-
+ 
 <!--    <template id="popup-info-definition-template">-->
 <!--      <div class="popup__info-item">-->
 <!--        <dt class="popup__info-term"></dt>-->
 <!--        <dd class="popup__info-description"></dd>-->
 <!--      </div>-->
 <!--    </template>-->
-
+ 
 <!--    <template id="popup-info-user-preview-template">-->
 <!--      <li class="popup__list-item popup__list-item_type_badge"></li>-->
 <!--    </template>-->
   </body>
 </html>
+ 
