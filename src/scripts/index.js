@@ -1,22 +1,26 @@
-/*
-  Файл index.js является точкой входа в наше приложение
-  и только он должен содержать логику инициализации нашего приложения
-  используя при этом импорты из других файлов
-
-  Из index.js не допускается что то экспортировать
-*/
-
-import { initialCards } from "./cards.js";
+import {
+  getUserInfo,
+  getCardList,
+  updateUserInfo,
+  updateAvatar,
+  addCard,
+} from "./components/api.js";
 import { createCardElement, deleteCard, likeCard } from "./components/card.js";
-import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
+import {
+  openModalWindow,
+  closeModalWindow,
+  setCloseModalWindowEventListeners,
+} from "./components/modal.js";
 import { enableValidation, clearValidation } from "./components/validation.js";
 
-// DOM узлы
+
 const placesWrap = document.querySelector(".places__list");
 const profileFormModalWindow = document.querySelector(".popup_type_edit");
 const profileForm = profileFormModalWindow.querySelector(".popup__form");
 const profileTitleInput = profileForm.querySelector(".popup__input_type_name");
-const profileDescriptionInput = profileForm.querySelector(".popup__input_type_description");
+const profileDescriptionInput = profileForm.querySelector(
+  ".popup__input_type_description"
+);
 
 const cardFormModalWindow = document.querySelector(".popup_type_new-card");
 const cardForm = cardFormModalWindow.querySelector(".popup__form");
@@ -38,7 +42,7 @@ const avatarFormModalWindow = document.querySelector(".popup_type_edit-avatar");
 const avatarForm = avatarFormModalWindow.querySelector(".popup__form");
 const avatarInput = avatarForm.querySelector(".popup__input");
 
-// Настройки для валидации форм
+
 const validationSettings = {
   formSelector: ".popup__form",
   inputSelector: ".popup__input",
@@ -48,7 +52,35 @@ const validationSettings = {
   errorClass: "popup__input-error_active",
 };
 
-// Обработчики событий
+let userId;
+
+const renderLoading = (button, isLoading, loadingText) => {
+  if (isLoading) {
+    button.dataset.defaultText = button.textContent;
+    button.textContent = loadingText;
+  } else {
+    button.textContent = button.dataset.defaultText;
+  }
+};
+
+const setProfileData = ({ name, about, avatar }) => {
+  profileTitle.textContent = name;
+  profileDescription.textContent = about;
+  profileAvatar.style.backgroundImage = `url("${avatar}")`;
+};
+
+const renderCard = (cardData, method = "append") => {
+  placesWrap[method](
+    createCardElement(cardData, {
+      userId,
+      onPreviewPicture: handlePreviewPicture,
+      onLikeIcon: likeCard,
+      onDeleteCard: deleteCard,
+    })
+  );
+};
+
+
 const handlePreviewPicture = ({ name, link }) => {
   imageElement.src = link;
   imageElement.alt = name;
@@ -58,84 +90,85 @@ const handlePreviewPicture = ({ name, link }) => {
 
 const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
-  profileTitle.textContent = profileTitleInput.value;
-  profileDescription.textContent = profileDescriptionInput.value;
-  closeModalWindow(profileFormModalWindow);
+  const submitButton = evt.submitter;
+  renderLoading(submitButton, true, "Сохранение...");
+
+  updateUserInfo({
+    name: profileTitleInput.value,
+    about: profileDescriptionInput.value,
+  })
+    .then((userData) => {
+      setProfileData(userData);
+      closeModalWindow(profileFormModalWindow);
+    })
+    .catch(console.error)
+    .finally(() => renderLoading(submitButton, false));
 };
 
-const handleAvatarFromSubmit = (evt) => {
+const handleAvatarFormSubmit = (evt) => {
   evt.preventDefault();
-  profileAvatar.style.backgroundImage = `url(${avatarInput.value})`;
-  closeModalWindow(avatarFormModalWindow);
+  const submitButton = evt.submitter;
+  renderLoading(submitButton, true, "Сохранение...");
+
+  updateAvatar(avatarInput.value)
+    .then((userData) => {
+      setProfileData(userData);
+      closeModalWindow(avatarFormModalWindow);
+    })
+    .catch(console.error)
+    .finally(() => renderLoading(submitButton, false));
 };
 
 const handleCardFormSubmit = (evt) => {
   evt.preventDefault();
-  placesWrap.prepend(
-    createCardElement(
-      {
-        name: cardNameInput.value,
-        link: cardLinkInput.value,
-      },
-      {
-        onPreviewPicture: handlePreviewPicture,
-        onLikeIcon: likeCard,
-        onDeleteCard: deleteCard,
-      }
-    )
-  );
-  
-  // Очищаем поля формы после добавления карточки
-  cardForm.reset(); 
-  closeModalWindow(cardFormModalWindow);
+  const submitButton = evt.submitter;
+  renderLoading(submitButton, true, "Создание...");
+
+  addCard({ name: cardNameInput.value, link: cardLinkInput.value })
+    .then((cardData) => {
+      renderCard(cardData, "prepend");
+      closeModalWindow(cardFormModalWindow);
+    })
+    .catch(console.error)
+    .finally(() => renderLoading(submitButton, false));
 };
 
 // EventListeners
 profileForm.addEventListener("submit", handleProfileFormSubmit);
 cardForm.addEventListener("submit", handleCardFormSubmit);
-avatarForm.addEventListener("submit", handleAvatarFromSubmit);
+avatarForm.addEventListener("submit", handleAvatarFormSubmit);
 
 openProfileFormButton.addEventListener("click", () => {
   profileTitleInput.value = profileTitle.textContent;
   profileDescriptionInput.value = profileDescription.textContent;
-  
-  // Очищаем ошибки валидации и делаем кнопку неактивной перед открытием
-  clearValidation(profileForm, validationSettings); 
+  clearValidation(profileForm, validationSettings);
   openModalWindow(profileFormModalWindow);
 });
 
 profileAvatar.addEventListener("click", () => {
   avatarForm.reset();
-  
-  // Очищаем ошибки валидации и делаем кнопку неактивной перед открытием
-  clearValidation(avatarForm, validationSettings); 
+  clearValidation(avatarForm, validationSettings);
   openModalWindow(avatarFormModalWindow);
 });
 
 openCardFormButton.addEventListener("click", () => {
   cardForm.reset();
-  
-  // Очищаем ошибки валидации и делаем кнопку неактивной перед открытием
-  clearValidation(cardForm, validationSettings); 
+  clearValidation(cardForm, validationSettings);
   openModalWindow(cardFormModalWindow);
 });
 
-// Отображение карточек при загрузке
-initialCards.forEach((data) => {
-  placesWrap.append(
-    createCardElement(data, {
-      onPreviewPicture: handlePreviewPicture,
-      onLikeIcon: likeCard,
-      onDeleteCard: deleteCard,
-    })
-  );
-});
 
-// Настраиваем обработчики закрытия попапов
-const allPopups = document.querySelectorAll(".popup");
-allPopups.forEach((popup) => {
-  setCloseModalWindowEventListeners(popup);
-});
+const popups = document.querySelectorAll(".popup");
+popups.forEach(setCloseModalWindowEventListeners);
 
-// Включаем валидацию для всех форм на странице
+
 enableValidation(validationSettings);
+
+
+Promise.all([getUserInfo(), getCardList()])
+  .then(([userData, cards]) => {
+    userId = userData._id;
+    setProfileData(userData);
+    cards.forEach((cardData) => renderCard(cardData));
+  })
+  .catch(console.error);
