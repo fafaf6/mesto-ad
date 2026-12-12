@@ -18,6 +18,7 @@ const hideInputError = (formElement, inputElement, settings) => {
   if (errorElement) {
     errorElement.textContent = "";
     errorElement.classList.remove(settings.errorClass);
+    
   }
 };
 
@@ -57,7 +58,7 @@ const toggleButtonState = (inputElements, buttonElement, settings) => {
 };
 
 const setEventListeners = (formElement, settings) => {
-  // Переименовали inputList в inputElements
+  
   const inputElements = Array.from(formElement.querySelectorAll(settings.inputSelector));
   const buttonElement = formElement.querySelector(settings.submitButtonSelector);
 
@@ -72,7 +73,7 @@ const setEventListeners = (formElement, settings) => {
 };
 
 export const clearValidation = (formElement, settings) => {
-  // Переименовали inputList в inputElements
+ 
   const inputElements = Array.from(formElement.querySelectorAll(settings.inputSelector));
   const buttonElement = formElement.querySelector(settings.submitButtonSelector);
 
@@ -84,7 +85,7 @@ export const clearValidation = (formElement, settings) => {
 };
 
 export const enableValidation = (settings) => {
-  // Переименовали formList в formElements
+ 
   const formElements = Array.from(document.querySelectorAll(settings.formSelector));
   
   formElements.forEach((formElement) => {
